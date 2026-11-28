@@ -27,7 +27,7 @@ return [
             'description' => 'Kelola kendaraan, ritase harian, BBM, dan sewa alat.',
             'icon' => 'Truck',
             'color' => 'blue',
-            'roles' => ['Koordinator GCS', 'Kepala Divisi Armada'],
+            'roles' => ['Koordinator GCS', 'Kepala Divisi Armada', 'Ketua Divisi Armada', 'Ketua Armada'],
         ],
 
         'produksi' => [
@@ -37,7 +37,11 @@ return [
             'color' => 'green',
             'roles' => [
                 'Ketua Divisi Produksi',
+                'Ketua Divisi Produksi CBP',
+                'Ketua Divisi Produksi AMP',
                 'Ketua Divisi Kontraktor',
+                'Koordinator CBP',
+                'Koordinator AMP',
                 'Mandor Proyek',
             ],
         ],

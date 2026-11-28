@@ -30,10 +30,17 @@ class RecordHelperPresensiAction
         $tanggal = $data['tanggal'] ?? now()->toDateString();
         $tipe = $data['tipe'];
 
-        $presensi = PresensiHelper::firstOrNew([
-            'helper_armada_id' => $helper->id,
-            'tanggal' => $tanggal,
-        ]);
+        $presensi = PresensiHelper::query()
+            ->where('helper_armada_id', $helper->id)
+            ->whereDate('tanggal', $tanggal)
+            ->first();
+
+        if ($presensi === null) {
+            $presensi = new PresensiHelper([
+                'helper_armada_id' => $helper->id,
+                'tanggal' => $tanggal,
+            ]);
+        }
 
         if ($tipe === 'check_in') {
             if (! $presensi->check_in && ! $data['foto']) {

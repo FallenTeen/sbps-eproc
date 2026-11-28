@@ -104,6 +104,11 @@ class ArmadaController extends Controller
             'unitBisnis' => $unitBisnis,
             'titiks' => $titiks,
             'drivers' => $drivers,
+            'formDefaults' => [
+                'kapasitas' => null,
+                'kapasitas_nilai' => null,
+                'kapasitas_satuan' => null,
+            ],
         ]);
     }
 
@@ -120,6 +125,8 @@ class ArmadaController extends Controller
             'model_tarif' => 'required|in:ritase,sewa_jam,internal',
             'tahun' => 'nullable|integer',
             'kapasitas' => 'nullable|string',
+            'kapasitas_nilai' => 'nullable|numeric|min:0',
+            'kapasitas_satuan' => 'nullable|in:ton,m3|required_with:kapasitas_nilai',
             'status' => 'nullable|in:aktif,servis,nonaktif',
             'titik_id' => 'nullable|exists:titiks,id',
             'tanggal_mulai_pakai' => 'nullable|date',
@@ -254,6 +261,8 @@ class ArmadaController extends Controller
                 'model_tarif' => $armada->model_tarif,
                 'tahun' => $armada->tahun,
                 'kapasitas' => $armada->kapasitas,
+                'kapasitas_nilai' => $armada->kapasitas_nilai !== null ? (float) $armada->kapasitas_nilai : null,
+                'kapasitas_satuan' => $armada->kapasitas_satuan,
                 'titik_id' => $armada->titik_id,
                 'status' => $armada->status,
                 'tanggal_mulai_pakai' => $armada->tanggal_mulai_pakai?->toDateString(),
@@ -275,6 +284,8 @@ class ArmadaController extends Controller
                 'model_tarif' => 'required|in:ritase,sewa_jam,internal',
                 'tahun' => 'nullable|integer',
                 'kapasitas' => 'nullable|string',
+                'kapasitas_nilai' => 'nullable|numeric|min:0',
+                'kapasitas_satuan' => 'nullable|in:ton,m3|required_with:kapasitas_nilai',
                 'status' => 'nullable|in:aktif,servis,nonaktif',
                 'titik_id' => 'nullable|exists:titiks,id',
                 'tanggal_mulai_pakai' => 'nullable|date',

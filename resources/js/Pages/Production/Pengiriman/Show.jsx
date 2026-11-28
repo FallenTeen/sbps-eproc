@@ -167,6 +167,15 @@ export default function Show({ pengiriman }) {
                                 {pengiriman.session?.mesin?.nama}
                             </span>
                         </div>
+
+                        <div className="flex flex-col gap-1.5 border-b border-gray-50 pb-3 last:border-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                            <span className="text-sm text-gray-500">
+                                Selesai Diproduksi
+                            </span>
+                            <span className="text-sm font-medium text-gray-900">
+                                {formatTanggal(pengiriman.session?.selesai)}
+                            </span>
+                        </div>
                     </div>
                 </div>
 

@@ -132,6 +132,8 @@ Route::prefix('mobile')->name('mobile.')->group(function () {
             ->name('armada.ritase.selesai');
         Route::get('armada/ritase/{ritase}', [ArmadaController::class, 'showRitase'])
             ->name('armada.ritase.show');
+        Route::get('armada/pengiriman-siap-muat', [ArmadaController::class, 'pengirimanSiapMuat'])
+            ->name('armada.pengiriman-siap-muat');
         Route::get('armada/checklist-hari-ini', [ArmadaController::class, 'checklistHariIni'])->name('armada.checklist-hari-ini');
         Route::post('armada/checklist/awal', [ArmadaController::class, 'submitChecklistAwal'])
             ->name('armada.checklist.awal')->middleware('idempotency');

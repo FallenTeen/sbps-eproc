@@ -38,6 +38,10 @@ export default function Edit({ armada, titiks, formDefaults }) {
         model_tarif: defaults.model_tarif ?? armada.model_tarif ?? "ritase",
         tahun: defaults.tahun ?? armada.tahun ?? "",
         kapasitas: defaults.kapasitas ?? armada.kapasitas ?? "",
+        kapasitas_nilai:
+            defaults.kapasitas_nilai ?? armada.kapasitas_nilai ?? "",
+        kapasitas_satuan:
+            defaults.kapasitas_satuan ?? armada.kapasitas_satuan ?? "",
         titik_id: defaults.titik_id ?? armada.titik_id ?? "",
         status: defaults.status ?? armada.status ?? "aktif",
         tanggal_mulai_pakai:
@@ -330,6 +334,59 @@ export default function Edit({ armada, titiks, formDefaults }) {
                                     {errors.kapasitas}
                                 </p>
                             )}
+                        </div>
+
+                        {/* Kapasitas Terstruktur */}
+                        <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+                            <div>
+                                <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                                    Kapasitas Nilai
+                                </label>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    value={data.kapasitas_nilai}
+                                    onChange={(e) =>
+                                        setData(
+                                            "kapasitas_nilai",
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder="Contoh: 8"
+                                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                />
+                                {errors.kapasitas_nilai && (
+                                    <p className="mt-1.5 text-sm text-red-600">
+                                        {errors.kapasitas_nilai}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div>
+                                <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                                    Kapasitas Satuan
+                                </label>
+                                <select
+                                    value={data.kapasitas_satuan}
+                                    onChange={(e) =>
+                                        setData(
+                                            "kapasitas_satuan",
+                                            e.target.value,
+                                        )
+                                    }
+                                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                >
+                                    <option value="">- Pilih Satuan -</option>
+                                    <option value="ton">ton</option>
+                                    <option value="m3">m3</option>
+                                </select>
+                                {errors.kapasitas_satuan && (
+                                    <p className="mt-1.5 text-sm text-red-600">
+                                        {errors.kapasitas_satuan}
+                                    </p>
+                                )}
+                            </div>
                         </div>
                     </section>
 

@@ -54,6 +54,14 @@ export default function Index({ pengirimen, filters, sort, direction }) {
             ),
         },
         {
+            key: "selesai_produksi",
+            label: "Selesai Diproduksi",
+            search: false,
+            sortable: false,
+            cellClassName: "px-4 py-4 text-sm text-gray-700 whitespace-nowrap",
+            render: (p) => formatTanggal(p.session?.selesai),
+        },
+        {
             key: "tujuan",
             label: "Tujuan",
             type: "text",

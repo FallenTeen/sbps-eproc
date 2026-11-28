@@ -377,22 +377,19 @@ test('record checklist harian berhasil', function () {
 
 // ========== BBM ==========
 
-test('record bbm berhasil', function () {
+test('record bbm legacy tidak tersedia', function () {
     $armada = Armada::factory()->for($this->unit)->create();
 
     $this->from(route('fleet.armada.index'))->post(
-        route('fleet.armada.record-bbm', $armada->id),
+        "/fleet/armada/{$armada->id}/record-bbm",
         [
             'tanggal' => '2026-08-12',
             'liter' => 50,
             'biaya' => 350000,
         ],
-    )->assertRedirect();
+    )->assertNotFound();
 
-    $log = BbmLog::where('serviceable_id', $armada->id)->first();
-    expect($log)->not->toBeNull();
-    expect($log->liter)->toEqual(50);
-    expect($log->dicatat_oleh)->toBe($this->user->id);
+    expect(BbmLog::count())->toBe(0);
 });
 
 // ========== DOWNTIME ==========

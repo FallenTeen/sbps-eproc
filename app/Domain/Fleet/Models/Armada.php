@@ -28,6 +28,8 @@ class Armada extends Model implements HasMedia
         'model_tarif',
         'tahun',
         'kapasitas',
+        'kapasitas_nilai',
+        'kapasitas_satuan',
         'status',
         'titik_id',
         'tanggal_mulai_pakai',
@@ -40,6 +42,7 @@ class Armada extends Model implements HasMedia
 
     protected $casts = [
         'tahun' => 'integer',
+        'kapasitas_nilai' => 'decimal:2',
         'tanggal_mulai_pakai' => 'date',
         'tanggal_servis_terakhir' => 'date',
         'data_diperbarui_pada' => 'datetime',

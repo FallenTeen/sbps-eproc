@@ -79,28 +79,28 @@ class CalculateArmadaUtilizationAction
 
         $awals = ArmadaChecklistHarian::where('checkable_type', Armada::class)
             ->where('checkable_id', $armada->id)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->orderByDesc('tanggal')
             ->get();
 
         $akhirs = ArmadaChecklistAkhir::with('awal')
             ->where('armada_id', $armada->id)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->orderByDesc('tanggal')
             ->get();
 
         $solars = ArmadaPengisianSolar::where('armada_id', $armada->id)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->orderByDesc('tanggal')
             ->get();
 
         $ritases = Ritase::where('armada_id', $armada->id)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->orderByDesc('tanggal')
             ->get();
 
         $sewas = SewaAlatJam::where('armada_id', $armada->id)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->orderByDesc('tanggal')
             ->get();
 
@@ -269,28 +269,28 @@ class CalculateArmadaUtilizationAction
 
         $awals = ArmadaChecklistHarian::where('checkable_type', Armada::class)
             ->whereIn('checkable_id', $ids)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->get()
             ->groupBy('checkable_id');
 
         $akhirs = ArmadaChecklistAkhir::with('awal')
             ->whereIn('armada_id', $ids)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->get()
             ->groupBy('armada_id');
 
         $solars = ArmadaPengisianSolar::whereIn('armada_id', $ids)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->get()
             ->groupBy('armada_id');
 
         $ritases = Ritase::whereIn('armada_id', $ids)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->get()
             ->groupBy('armada_id');
 
         $sewas = SewaAlatJam::whereIn('armada_id', $ids)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->get()
             ->groupBy('armada_id');
 
@@ -488,7 +488,7 @@ class CalculateArmadaUtilizationAction
 
         ArmadaChecklistAkhir::with('awal')
             ->whereIn('armada_id', $ids)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->orderBy('tanggal')
             ->get()
             ->each(function ($row) use (&$byDate, $handle) {
@@ -506,7 +506,7 @@ class CalculateArmadaUtilizationAction
             });
 
         ArmadaPengisianSolar::whereIn('armada_id', $ids)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->orderBy('tanggal')
             ->get()
             ->each(function ($row) use (&$byDate, $handle) {
@@ -523,7 +523,7 @@ class CalculateArmadaUtilizationAction
             });
 
             Ritase::whereIn('armada_id', $ids)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->orderBy('tanggal')
             ->get()
             ->each(function ($row) use (&$byDate, $handle) {
@@ -540,7 +540,7 @@ class CalculateArmadaUtilizationAction
             });
 
         SewaAlatJam::whereIn('armada_id', $ids)
-            ->whereBetween('tanggal', [$dari->toDateString(), $sampai->toDateString()])
+            ->whereDate('tanggal', '>=', $dari->toDateString())->whereDate('tanggal', '<=', $sampai->toDateString())
             ->orderBy('tanggal')
             ->get()
             ->each(function ($row) use (&$byDate, $handle) {

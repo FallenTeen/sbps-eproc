@@ -183,7 +183,7 @@ test('jalur input BBM legacy tidak tersedia', function () {
             'liter' => 40,
             'biaya' => 600000,
         ])
-        ->assertNotFound();
+        ->assertStatus(405);
 
     $this->actingAs($this->ketua)
         ->post("/fleet/armada/{$this->armada->id}/record-bbm", [

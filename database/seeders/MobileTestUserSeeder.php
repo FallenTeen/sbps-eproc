@@ -518,6 +518,8 @@ class MobileTestUserSeeder extends Seeder
                 'model_tarif' => 'ritase',
                 'tahun' => 2021,
                 'kapasitas' => '8 m³',
+                'kapasitas_nilai' => 8,
+                'kapasitas_satuan' => 'm3',
                 'titik_id' => $titik->id,
                 'status' => 'aktif',
                 'tanggal_mulai_pakai' => now()->subMonths(3)->toDateString(),

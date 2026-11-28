@@ -13,6 +13,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -238,9 +239,11 @@ test('checklist alat_berat memakai jam operasional dan hm', function () {
 
     $this->assertDatabaseHas('armada_checklist_harians', [
         'checkable_id' => $excavator->id,
-        'jam_mulai_operasi' => '07:30:00',
         'hm_odo' => 1200.5,
     ]);
+    $jamMulai = ArmadaChecklistHarian::where('checkable_id', $excavator->id)
+        ->value('jam_mulai_operasi');
+    expect(substr((string) $jamMulai, 0, 5))->toBe('07:30');
 
     $this->withToken($this->token)
         ->post('/api/mobile/armada/checklist/akhir', [
@@ -257,9 +260,12 @@ test('checklist alat_berat memakai jam operasional dan hm', function () {
 
     $this->assertDatabaseHas('armada_checklist_akhirs', [
         'armada_id' => $excavator->id,
-        'jam_selesai_operasi' => '16:00:00',
         'hm_akhir' => 1213,
     ]);
+    $jamSelesai = DB::table('armada_checklist_akhirs')
+        ->where('armada_id', $excavator->id)
+        ->value('jam_selesai_operasi');
+    expect(substr((string) $jamSelesai, 0, 5))->toBe('16:00');
 });
 
 // ========== MOBILE: ODO AWAL PROYEK ==========

@@ -315,7 +315,7 @@ class OwnerDashboardAggregatorService
             ? ProductionSession::query()
                 ->when($visibleTitikIds !== null, fn($q) => $q->whereIn('titik_id', $visibleTitikIds))
                 ->where('mulai', '>=', $awal)
-                ->selectRaw('DATE_FORMAT(mulai, "%Y-%m") as ym, SUM(hasil_output) as v')
+                ->selectRaw('SUBSTR(mulai, 1, 7) as ym, SUM(hasil_output) as v')
                 ->groupBy('ym')->pluck('v', 'ym')
             : null;
 
@@ -323,7 +323,7 @@ class OwnerDashboardAggregatorService
             ? Pembayaran::query()
                 ->when($visibleProyekIds !== null, fn($q) => $q->whereHas('purchaseOrder', fn($po) => $po->whereIn('proyek_id', $visibleProyekIds)))
                 ->where('created_at', '>=', $awal)
-                ->selectRaw('DATE_FORMAT(created_at, "%Y-%m") as ym, SUM(jumlah) as v')
+                ->selectRaw('SUBSTR(created_at, 1, 7) as ym, SUM(jumlah) as v')
                 ->groupBy('ym')->pluck('v', 'ym')
             : null;
 

@@ -4,7 +4,8 @@ import Layout from "@/Components/Layout";
 import { ArrowLeft, ClipboardList, MapPin, Save, Truck } from "lucide-react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 
-export default function Create({ unitBisnis, titiks, drivers }) {
+export default function Create({ unitBisnis, titiks, drivers, formDefaults }) {
+    const defaults = formDefaults ?? {};
     const { data, setData, post, errors, processing } = useForm({
         unit_bisnis_id: "",
         plat_nomor: "",
@@ -13,7 +14,9 @@ export default function Create({ unitBisnis, titiks, drivers }) {
         tipe_unit: "armada_jalan",
         model_tarif: "ritase",
         tahun: "",
-        kapasitas: "",
+        kapasitas: defaults.kapasitas ?? "",
+        kapasitas_nilai: defaults.kapasitas_nilai ?? "",
+        kapasitas_satuan: defaults.kapasitas_satuan ?? "",
         titik_id: "",
         tanggal_mulai_pakai: "",
         foto_unit: null,
@@ -296,6 +299,56 @@ export default function Create({ unitBisnis, titiks, drivers }) {
                                 {errors.kapasitas && (
                                     <p className="mt-1 text-sm text-red-600">
                                         {errors.kapasitas}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div>
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                                    Kapasitas Nilai
+                                </label>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    value={data.kapasitas_nilai}
+                                    onChange={(e) =>
+                                        setData(
+                                            "kapasitas_nilai",
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder="Contoh: 8"
+                                    className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                />
+                                {errors.kapasitas_nilai && (
+                                    <p className="mt-1 text-sm text-red-600">
+                                        {errors.kapasitas_nilai}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div>
+                                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                                    Kapasitas Satuan
+                                </label>
+                                <select
+                                    value={data.kapasitas_satuan}
+                                    onChange={(e) =>
+                                        setData(
+                                            "kapasitas_satuan",
+                                            e.target.value,
+                                        )
+                                    }
+                                    className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                >
+                                    <option value="">- Pilih Satuan -</option>
+                                    <option value="ton">ton</option>
+                                    <option value="m3">m3</option>
+                                </select>
+                                {errors.kapasitas_satuan && (
+                                    <p className="mt-1 text-sm text-red-600">
+                                        {errors.kapasitas_satuan}
                                     </p>
                                 )}
                             </div>

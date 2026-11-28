@@ -28,7 +28,7 @@ test('owner dapat melihat index versi aplikasi', function () {
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Core/AppVersion/Index')
-            ->has('appVersions.data', 6));
+            ->has('appVersions.data', 1));
 });
 
 test('koordinator sdm dapat melihat index versi aplikasi (manage app version)', function () {

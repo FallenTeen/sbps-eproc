@@ -30,7 +30,7 @@ class AppVersionController extends Controller
         ];
 
         $query = AppVersion::query()
-            ->orderByRaw("FIELD(app, 'mobile', 'presensi', 'proyek')")
+            ->orderByRaw("CASE app WHEN 'mobile' THEN 0 WHEN 'presensi' THEN 1 WHEN 'proyek' THEN 2 ELSE 3 END")
             ->orderBy('platform');
         $sort = $this->applyTableQuery($query, $request, $columns);
 

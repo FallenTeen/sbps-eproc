@@ -8,6 +8,19 @@ use Illuminate\Support\Facades\DB;
 
 class RecordRitaseAction
 {
+    private function normalizeSatuanMuatan(mixed $raw, string $satuanVolume): string
+    {
+        $normal = strtolower(trim((string) ($raw ?? '')));
+
+        return match ($normal) {
+            'ton', 'tonase' => 'ton',
+            'm3', 'm³' => 'm3',
+            'kg' => 'kg',
+            'rit', 'ritase' => 'rit',
+            default => $satuanVolume,
+        };
+    }
+
     /**
      * v6 (Bagian 21.4) - multi-satuan & nominal.
      *
@@ -23,6 +36,10 @@ class RecordRitaseAction
     {
         $jumlahRit = (int) ($data['jumlah_rit'] ?? 0);
         $satuan = $data['satuan_volume'] ?? 'ritase';
+        $jumlahVolume = $data['jumlah_volume'] ?? $data['muatan_jumlah'] ?? null;
+        $satuanMuatan = $jumlahVolume === null
+            ? $satuan
+            : $this->normalizeSatuanMuatan($data['muatan_satuan'] ?? null, $satuan);
 
         // Tarif snapshot dari rute (rekomendasi) atau manual
         $tarif = null;
@@ -52,7 +69,7 @@ class RecordRitaseAction
             $totalUpah = (float) ($data['nominal'] ?? $rekomendasi);
         }
 
-        return DB::transaction(function () use ($data, $tarif, $jumlahRit, $satuan, $totalUpah, $rekomendasi, $isWajibTimbang) {
+        return DB::transaction(function () use ($data, $tarif, $jumlahRit, $satuan, $jumlahVolume, $satuanMuatan, $totalUpah, $rekomendasi, $isWajibTimbang) {
             $ritase = Ritase::create([
                 'armada_id' => $data['armada_id'],
                 'driver_karyawan_id' => $data['driver_karyawan_id'],
@@ -62,7 +79,9 @@ class RecordRitaseAction
                 'material' => $data['material'] ?? null,
                 'jumlah_rit' => $jumlahRit,
                 'satuan_volume' => $satuan,
-                'jumlah_volume' => $data['jumlah_volume'] ?? null,
+                'sumber_muatan' => $data['sumber_muatan'] ?? null,
+                'pengiriman_id' => $data['pengiriman_id'] ?? null,
+                'jumlah_volume' => $jumlahVolume,
                 'tarif_per_rit_snapshot' => $tarif,
                 'nominal' => $data['nominal'] ?? $rekomendasi,
                 'total_upah_rit' => $totalUpah,
@@ -78,8 +97,8 @@ class RecordRitaseAction
             // Catat data muatan driver (TD-E3)
             $ritase->muatan()->create([
                 'jenis_muatan' => $data['material'] ?? $data['kategori'] ?? 'Umum',
-                'jumlah_driver' => $data['jumlah_volume'] ?? $jumlahRit,
-                'satuan' => $satuan,
+                'jumlah_driver' => $jumlahVolume ?? $jumlahRit,
+                'satuan' => $satuanMuatan,
                 'dicatat_oleh' => auth()->id(),
             ]);
 

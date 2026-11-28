@@ -69,6 +69,8 @@ class FleetDataSeeder extends Seeder
                     'status' => 'aktif',
                     'tahun' => null,
                     'kapasitas' => null,
+                    'kapasitas_nilai' => null,
+                    'kapasitas_satuan' => null,
                     'titik_id' => null,
                     'tanggal_mulai_pakai' => null,
                 ]

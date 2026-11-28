@@ -24,6 +24,7 @@ use App\Domain\Fleet\Services\ChecklistLockService;
 use App\Domain\Fleet\Services\RitaseTimelineService;
 use App\Domain\Core\Models\Proyek;
 use App\Domain\HR\Models\Karyawan;
+use App\Domain\Production\Models\Pengiriman;
 use App\Http\Controllers\Api\ApiResponse;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -181,6 +182,8 @@ class ArmadaController extends Controller
                 'model_tarif' => $a->model_tarif,
                 'tahun' => $a->tahun,
                 'kapasitas' => $a->kapasitas,
+                'kapasitas_nilai' => $a->kapasitas_nilai !== null ? (float) $a->kapasitas_nilai : null,
+                'kapasitas_satuan' => $a->kapasitas_satuan,
                 'status' => $a->status,
                 'unit_bisnis' => $a->unitBisnis?->nama,
                 'titik' => $a->titik ? [
@@ -236,7 +239,7 @@ class ArmadaController extends Controller
 
         $perPage = $validated['per_page'] ?? 15;
 
-        $query = Ritase::with(['armada', 'driver', 'ruteTarif', 'proyek', 'titik', 'muatan', 'verifikasiLogistik', 'verifikasiSecurity', 'timbang'])
+        $query = Ritase::with(['armada', 'driver', 'ruteTarif', 'proyek', 'titik', 'muatan', 'verifikasiLogistik', 'verifikasiSecurity', 'timbang', 'pengiriman.session.mesin', 'pengiriman.session.produk'])
             ->when(! $isManager, fn ($q) => $q->where('driver_karyawan_id', $karyawan?->id))
             ->orderByDesc('tanggal');
 
@@ -295,6 +298,11 @@ class ArmadaController extends Controller
             'berat_netto_kg' => $ritase->timbang?->berat_netto_kg,
             'selesai' => $ritase->selesai_pada !== null,
             'selesai_pada' => $ritase->selesai_pada?->toISOString(),
+            'sumber_muatan' => $ritase->pengiriman_id ? $ritase->sumber_muatan : null,
+            'pengiriman_id' => $ritase->pengiriman_id,
+            'selesai_produksi_pada' => $ritase->pengiriman?->session?->selesai?->toISOString(),
+            'nama_mesin' => $ritase->pengiriman?->session?->mesin?->nama,
+            'nama_produk' => $ritase->pengiriman?->session?->produk?->nama,
             'bisa_selesaikan' => $request !== null && $this->canSelesaikanMobileRitase($request, $ritase),
         ];
     }
@@ -339,6 +347,8 @@ class ArmadaController extends Controller
             'timbang',
             'verifikasiLogistik',
             'verifikasiSecurity',
+            'pengiriman.session.mesin',
+            'pengiriman.session.produk',
         ]);
 
         return $this->success([
@@ -390,7 +400,11 @@ class ArmadaController extends Controller
             'material' => 'nullable|string|max:100',
             'jumlah_rit' => 'required|integer|min:1',
             'satuan_volume' => 'nullable|in:ritase,tonase,m3,harian',
+            'sumber_muatan' => 'nullable|in:produksi,manual',
+            'pengiriman_id' => 'nullable|uuid|exists:pengirimans,id',
             'jumlah_volume' => 'nullable|numeric|min:0',
+            'muatan_jumlah' => 'nullable|numeric|min:0',
+            'muatan_satuan' => 'nullable|string|in:ton,tonase,m3,m³,kg,rit,ritase',
             'tarif_per_rit_snapshot' => 'nullable|numeric|min:0',
             'nominal' => 'nullable|numeric|min:0',
             'proyek_id' => 'nullable|string|exists:proyeks,id',
@@ -413,6 +427,32 @@ class ArmadaController extends Controller
             return $this->error('Armada bukan milik driver ini.', 403);
         }
 
+        $sumberMuatan = $validated['sumber_muatan'] ?? null;
+        $pengirimanId = $validated['pengiriman_id'] ?? null;
+
+        if ($sumberMuatan === 'produksi' && ! $pengirimanId) {
+            return $this->error('Ritase produksi wajib memiliki pengiriman siap muat.', 422);
+        }
+
+        if ($sumberMuatan === 'manual' && $pengirimanId) {
+            return $this->error('Ritase manual tidak boleh memiliki pengiriman.', 422);
+        }
+
+        if ($pengirimanId && ! $sumberMuatan) {
+            $validated['sumber_muatan'] = 'produksi';
+        }
+
+        if (! empty($validated['pengiriman_id'])) {
+            $pengirimanSiap = Pengiriman::where('id', $validated['pengiriman_id'])
+                ->where('driver_karyawan_id', $karyawan->id)
+                ->where('status', 'dijadwalkan')
+                ->exists();
+
+            if (! $pengirimanSiap) {
+                return $this->error('Pengiriman bukan milik driver ini atau sudah tidak siap dimuat.', 403);
+            }
+        }
+
         $ritase = app(RecordRitaseAction::class)->execute([
             ...$validated,
             'driver_karyawan_id' => $karyawan->id,
@@ -427,6 +467,52 @@ class ArmadaController extends Controller
             'total_upah_rit' => $ritase->totalUpahRit,
             'status' => $ritase->status,
         ], 'Ritase berhasil dicatat.');
+    }
+
+    /**
+     * GET /api/mobile/armada/pengiriman-siap-muat
+     * Daftar pengiriman berstatus "dijadwalkan" milik driver yang siap dimuat,
+     * terbaru per waktu_muat (maks 50). Read-only: status tidak diubah.
+     */
+    public function pengirimanSiapMuat(Request $request)
+    {
+        $karyawan = $this->currentKaryawan($request);
+        if (! $karyawan) {
+            return $this->error('Akun tidak terhubung ke data karyawan.', 403);
+        }
+
+        $pengirimans = Pengiriman::where('driver_karyawan_id', $karyawan->id)
+            ->where('status', 'dijadwalkan')
+            ->with(['session.produk', 'session.mesin', 'session.titik.proyek'])
+            ->latest('waktu_muat')
+            ->limit(50)
+            ->get();
+
+        $items = $pengirimans->map(function (Pengiriman $pengiriman) {
+            $session = $pengiriman->session;
+
+            return [
+                'id' => $pengiriman->id,
+                'waktu_muat' => $pengiriman->waktu_muat?->toIso8601String(),
+                'tujuan_alamat' => $pengiriman->tujuan_alamat,
+                'status' => $pengiriman->status,
+                'produk' => [
+                    'nama' => $session?->produk?->nama,
+                    'satuan_output' => $session?->produk?->satuan_output,
+                ],
+                'mesin' => [
+                    'nama' => $session?->mesin?->nama,
+                    'kode' => $session?->mesin?->kode,
+                ],
+                'hasil_output' => $session?->hasil_output !== null ? (float) $session->hasil_output : null,
+                'satuan_output' => $session?->produk?->satuan_output,
+                'selesai_produksi_pada' => $session?->selesai?->toIso8601String(),
+                'proyek' => $session?->titik?->proyek?->nama,
+                'titik' => $session?->titik?->nama,
+            ];
+        })->values();
+
+        return $this->success(['pengiriman' => $items], 'Pengiriman siap muat.');
     }
 
     /**

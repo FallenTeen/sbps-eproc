@@ -3369,7 +3369,10 @@ export default function Show({ armada, options, can, related_links = [] }) {
                             Kapasitas
                         </span>
                         <span className="text-base font-semibold text-gray-800">
-                            {armada.kapasitas || "-"}
+                            {armada.kapasitas_nilai != null &&
+                            armada.kapasitas_satuan
+                                ? `${Number(armada.kapasitas_nilai)} ${armada.kapasitas_satuan === "m3" ? "m³" : armada.kapasitas_satuan}`
+                                : armada.kapasitas || "-"}
                         </span>
                     </div>
                     <div>

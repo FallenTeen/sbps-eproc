@@ -6,9 +6,11 @@ use App\Domain\Core\Models\Proyek;
 use App\Domain\Core\Models\Titik;
 use App\Domain\Finance\Models\InvoiceItem;
 use App\Domain\HR\Models\Karyawan;
+use App\Domain\Production\Models\Pengiriman;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Ritase extends Model
 {
@@ -25,6 +27,8 @@ class Ritase extends Model
         'material',
         'jumlah_rit',
         'satuan_volume',
+        'sumber_muatan',
+        'pengiriman_id',
         'jumlah_volume',
         'tarif_per_rit_snapshot',
         'nominal',
@@ -91,6 +95,11 @@ class Ritase extends Model
     public function titik()
     {
         return $this->belongsTo(Titik::class);
+    }
+
+    public function pengiriman(): BelongsTo
+    {
+        return $this->belongsTo(Pengiriman::class, 'pengiriman_id');
     }
 
     public function biayaLain()

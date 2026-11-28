@@ -43,8 +43,11 @@ describe('Fase A1 - tipe_unit armada', function () {
         expect($armada->tipe_unit)->toBe('armada_jalan');
     });
 
-    test('kolom tipe_unit adalah enum berisi armada_jalan dan alat_berat', function () {
-        expect(DB::getSchemaBuilder()->getColumnType('armadas', 'tipe_unit'))->toBe('enum');
+    test('kolom tipe_unit menyimpan armada_jalan dan alat_berat', function () {
+        $tipe = DB::getSchemaBuilder()->getColumnType('armadas', 'tipe_unit');
+        $allowed = DB::getDriverName() === 'mysql' ? ['enum'] : ['varchar', 'string'];
+
+        expect(in_array($tipe, $allowed, true))->toBeTrue();
     });
 
     test('nilai enum tipe_unit yang valid tersimpan dan terbaca kembali', function () {

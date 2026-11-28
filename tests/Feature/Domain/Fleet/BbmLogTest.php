@@ -58,7 +58,7 @@ test('pengiriman BBM legacy tidak bisa membuat log', function () {
             'liter' => 100,
             'biaya' => 500000,
         ])
-        ->assertNotFound();
+        ->assertStatus(405);
 
     expect(BbmLog::count())->toBe(0);
 });
@@ -97,5 +97,5 @@ test('validasi purchase order BBM legacy tidak lagi relevan', function () {
             'liter' => 50,
             'purchase_order_id' => 'invalid-uuid',
         ])
-        ->assertNotFound();
+        ->assertStatus(405);
 });
