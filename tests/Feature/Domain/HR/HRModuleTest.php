@@ -4,6 +4,7 @@ namespace Tests\Feature\Domain\HR;
 
 use App\Domain\Attendance\Models\Presensi;
 use App\Domain\Core\Models\Titik;
+use App\Domain\Fleet\Models\Armada;
 use App\Domain\Fleet\Models\Ritase;
 use App\Domain\HR\Actions\CalculateNetSalaryAction;
 use App\Domain\HR\Models\Cuti;
@@ -11,8 +12,6 @@ use App\Domain\HR\Models\GajiPeriode;
 use App\Domain\HR\Models\Karyawan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -62,28 +61,10 @@ class HRModuleTest extends TestCase
     public function test_assignment_karyawan()
     {
         $karyawan = Karyawan::factory()->create();
-        $titikId1 = Str::uuid()->toString();
-        $titikId2 = Str::uuid()->toString();
-
-        Schema::disableForeignKeyConstraints();
-
-        // Mocking Titik (we can forceCreate if there's no factory)
-        Titik::forceCreate([
-            'id' => $titikId1,
-            'proyek_id' => Str::uuid()->toString(),
-            'nama' => 'Titik A',
-            'latitude' => 0.0,
-            'longitude' => 0.0,
-        ]);
-        Titik::forceCreate([
-            'id' => $titikId2,
-            'proyek_id' => Str::uuid()->toString(),
-            'nama' => 'Titik B',
-            'latitude' => 0.0,
-            'longitude' => 0.0,
-        ]);
-
-        Schema::enableForeignKeyConstraints();
+        $titik1 = Titik::factory()->create(['nama' => 'Titik A']);
+        $titik2 = Titik::factory()->create(['nama' => 'Titik B']);
+        $titikId1 = $titik1->id;
+        $titikId2 = $titik2->id;
 
         // Assign Titik A
         $response = $this->post(route('hr.karyawan.assign-titik', $karyawan->id), [
@@ -181,21 +162,16 @@ class HRModuleTest extends TestCase
             'rate_harian' => 100000,
         ]);
 
-        Schema::disableForeignKeyConstraints();
-        // Mock presensi
-        Presensi::forceCreate([
-            'id' => Str::uuid()->toString(),
+        Presensi::create([
             'karyawan_id' => $karyawan->id,
             'check_in' => '2026-08-01 08:00:00',
             'status_validasi' => 'valid',
         ]);
-        Presensi::forceCreate([
-            'id' => Str::uuid()->toString(),
+        Presensi::create([
             'karyawan_id' => $karyawan->id,
             'check_in' => '2026-08-02 08:00:00',
             'status_validasi' => 'valid',
         ]);
-        Schema::enableForeignKeyConstraints();
 
         $response = $this->post(route('hr.payroll.generate'), [
             'bulan' => 8,
@@ -235,28 +211,26 @@ class HRModuleTest extends TestCase
             'tipe' => 'borongan_rit',
         ]);
 
-        Schema::disableForeignKeyConstraints();
-        // Mock Ritase
-        Ritase::forceCreate([
-            'id' => Str::uuid()->toString(),
-            'armada_id' => Str::uuid()->toString(),
+        $armada = Armada::factory()->create();
+        Ritase::create([
+            'armada_id' => $armada->id,
             'driver_karyawan_id' => $karyawan->id,
             'tanggal' => '2026-08-05',
             'status' => 'disetujui',
             'jumlah_rit' => 1,
             'tarif_per_rit_snapshot' => 150000,
+            'total_upah_rit' => 150000,
         ]);
 
-        Ritase::forceCreate([
-            'id' => Str::uuid()->toString(),
-            'armada_id' => Str::uuid()->toString(),
+        Ritase::create([
+            'armada_id' => $armada->id,
             'driver_karyawan_id' => $karyawan->id,
             'tanggal' => '2026-08-06',
             'status' => 'disetujui',
             'jumlah_rit' => 1,
             'tarif_per_rit_snapshot' => 120000,
+            'total_upah_rit' => 120000,
         ]);
-        Schema::enableForeignKeyConstraints();
 
         $response = $this->post(route('hr.payroll.generate'), [
             'bulan' => 8,
